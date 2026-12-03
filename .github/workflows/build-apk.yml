@@ -33,9 +33,9 @@ jobs:
           npm install @capacitor/assets
           npm install
           mkdir -p assets
-          cp app-icon.png assets/icon-only.png
-          cp app-icon.png assets/icon-foreground.png
-          cp app-icon.png assets/splash.png
+          cp icon-512.png assets/icon-only.png
+          cp icon-512.png assets/icon-foreground.png
+          cp icon-512.png assets/splash.png
           npx cap add android
           npx capacitor-assets generate --android
           npx cap sync android
