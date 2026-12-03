@@ -30,14 +30,13 @@ jobs:
 
       - name: Install Capacitor & Build Android
         run: |
-          npm install @capacitor/assets
           npm install
-          mkdir -p assets
-          cp icon-512.png assets/icon-only.png
-          cp icon-512.png assets/icon-foreground.png
-          cp icon-512.png assets/splash.png
           npx cap add android
-          npx capacitor-assets generate --android
+          for dir in android/app/src/main/res/mipmap-*; do
+            cp icon-512.png "$dir/ic_launcher.png"
+            cp icon-512.png "$dir/ic_launcher_round.png"
+            cp icon-512.png "$dir/ic_launcher_foreground.png"
+          done
           npx cap sync android
           cd android && chmod +x gradlew && ./gradlew assembleDebug
 
