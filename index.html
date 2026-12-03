@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>إدارة الأموال والمصاريف وديون الزبائن</title>
+    <meta name="theme-color" id="theme-color-meta" content="#F7F7F5">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="إدارة الأموال">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/png" sizes="128x128" href="./logo-coin.png?v=5">
+    <link rel="shortcut icon" type="image/png" href="./logo-coin.png?v=5">
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=5">
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&amp;family=Tajawal:wght@500;700;800&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- شاشة الترحيب عند بدء التشغيل -->
+<div class="startup-splash-overlay" id="startupSplashOverlay" aria-hidden="true">
+    <div class="startup-splash-stack">
+        <img src="./logo-coin.png?v=5" alt="CashMate" class="startup-splash-coin">
+        <h1 class="startup-splash-title" id="startupSplashShopName">اكتب اسمك أو اسم الشركة هنا</h1>
+    </div>
+</div>
+
+<div class="app-claude-shell">
+    <!-- خلفية القائمة الجانبية على الهواتف -->
+    <div class="sidebar-backdrop-mobile" id="sidebarBackdropMobile" onclick="closeMobileSidebar()"></div>
+
+    <!-- القائمة الجانبية القابلة للطي (نمط Claude AI) -->
+    <aside class="claude-sidebar" id="appSidebar">
+        <div>
+            <div class="sidebar-top-row is-compact-only">
+                <button class="sidebar-collapse-btn" onclick="toggleSidebarState()" title="طي أو توسيع القائمة الجانبية">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+                </button>
+            </div>
+
+            <div class="sidebar-section-label sidebar-hide-on-collapse">الأقسام الرئيسية</div>
+            <nav class="sidebar-nav-list">
+                <button type="button" class="sidebar-nav-item" id="sideNavClients" onclick="handleTopNavSelect('CLIENTS'); closeMobileSidebar();" title="الزبائن والذمم">
+                    <span class="sidebar-squircle-ico amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+                    <span class="sidebar-hide-on-collapse">الزبائن والذمم</span>
+                </button>
+                <button type="button" class="sidebar-nav-item is-active" id="sideNavExpense" onclick="handleTopNavSelect('EXPENSE'); closeMobileSidebar();" title="المصروفات">
+                    <span class="sidebar-squircle-ico red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg></span>
+                    <span class="sidebar-hide-on-collapse">المصروفات</span>
+                </button>
+                <button type="button" class="sidebar-nav-item" id="sideNavIncome" onclick="handleTopNavSelect('INCOME'); closeMobileSidebar();" title="الدخل">
+                    <span class="sidebar-squircle-ico green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg></span>
+                    <span class="sidebar-hide-on-collapse">الدخل</span>
+                </button>
+                <button type="button" class="sidebar-nav-item" id="sideNavHistory" onclick="navigateToHistoryViewWithCategory(null); closeMobileSidebar();" title="سجل الحركات المالية">
+                    <span class="sidebar-squircle-ico blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></span>
+                    <span class="sidebar-hide-on-collapse">سجل الحركات</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-section-label sidebar-hide-on-collapse">الأدوات والإعدادات</div>
+            <div class="sidebar-nav-list">
+                <button type="button" class="sidebar-nav-item" onclick="openCalculatorModal(); closeMobileSidebar();" title="الآلة الحاسبة">
+                    <span class="sidebar-squircle-ico purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="8.01" y2="11"/><line x1="12" y1="11" x2="12.01" y2="11"/><line x1="16" y1="11" x2="16.01" y2="11"/></svg></span>
+                    <span class="sidebar-hide-on-collapse">الآلة الحاسبة</span>
+                </button>
+                <button type="button" class="sidebar-nav-item" onclick="openGlassModal('settingsModal'); closeMobileSidebar();" title="الإعدادات والبيانات">
+                    <span class="sidebar-squircle-ico gray"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
+                    <span class="sidebar-hide-on-collapse">الإعدادات والبيانات</span>
+                </button>
+                <button type="button" class="sidebar-nav-item" onclick="openGlassModal('securitySyncModal'); closeMobileSidebar();" title="الأمان والربط">
+                    <span class="sidebar-squircle-ico blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+                    <span class="sidebar-hide-on-collapse">الأمان والربط</span>
+                </button>
+                <button type="button" class="sidebar-nav-item" id="sideNavAdminNotice" onclick="openLicenseRequiredModal(); closeMobileSidebar();" title="رسالة الإدارة والتفعيل">
+                    <span class="sidebar-squircle-ico amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></span>
+                    <span class="sidebar-hide-on-collapse">رسالة الإدارة والتفعيل</span>
+                </button>
+                <button type="button" class="sidebar-nav-item" id="slateThemeToggleBtn" onclick="toggleSlateTheme(); closeMobileSidebar();" title="تبديل الوضع الليلي الأسود">
+                    <span class="sidebar-squircle-ico slate-theme" id="slateThemeIconSlot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>
+                    <span class="sidebar-hide-on-collapse" id="slateThemeLabelSlot">الوضع الليلي الأسود</span>
+                </button>
+                <button type="button" class="sidebar-nav-item" id="pwaInstallSidebarBtn" onclick="triggerPwaInstall(); closeMobileSidebar();" title="تثبيت التطبيق على الجهاز">
+                    <span class="sidebar-squircle-ico amber-install"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>
+                    <span class="sidebar-hide-on-collapse">تثبيت التطبيق</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="sidebar-footer-card sidebar-hide-on-collapse">
+            <div class="sidebar-footer-row">
+                <span class="sidebar-footer-lbl">الرصيد الكلي</span>
+                <span class="sidebar-footer-val" id="sidebarNetBalance">0</span>
+            </div>
+            <div class="sidebar-footer-row">
+                <span class="sidebar-footer-lbl">ديون الزبائن</span>
+                <span class="sidebar-footer-val" style="color: var(--neon-amber);" id="sidebarDebtsBalance">0</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- منطقة العمل المركزية -->
+    <div class="phone-mockup-frame" id="phoneAppShell">
+        <header>
+            <div class="header-main-group">
+                <button class="mobile-menu-trigger-btn" onclick="openMobileSidebar()" title="فتح القائمة الجانبية">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                </button>
+                <div class="header-app-title-box">
+                    <span class="header-apple-squircle-logo" id="headerLogoTrigger" onclick="handleSupervisorLogoTap()" aria-hidden="true">
+                        <img src="./logo-coin.png?v=5" alt="CashMate" style="width: 100%; height: 100%; object-fit: contain; border-radius: 50%;">
+                    </span>
+                    <span class="header-app-title-text" id="headerAppTitleDisplay">اكتب اسمك أو اسم الشركة هنا</span>
+                </div>
+                <button type="button" class="pwa-install-btn" id="pwaInstallHeaderBtn" onclick="triggerPwaInstall()" title="تثبيت التطبيق">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    <span>تثبيت التطبيق</span>
+                </button>
+            </div>
+        </header>
+
+        <main class="workspace-central-container">
+            <!-- 1. الشاشة الرئيسية الموحدة -->
+            <div class="subpage-view-panel" id="homeMainView">
+                <div class="shop-name-setup-notice" id="shopNameSetupNotice" onclick="openSettingsAndFocusShopName()" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ') openSettingsAndFocusShopName()">
+                    <span class="shop-name-setup-badge" aria-hidden="true">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                    </span>
+                    <span class="shop-name-setup-text">لتخصيص البرنامج، اكتب اسمك أو اسم المحل من شاشة الإعدادات</span>
+                    <span class="shop-name-setup-arrow" aria-hidden="true">←</span>
+                </div>
+                <div class="date-history-row">
+                    <div class="home-period-buttons" role="group" aria-label="فترة لوحة التحكم">
+                        <button type="button" class="home-day-reset-btn is-active" id="btnHomeDayReset" onclick="selectTimePeriod('day')" aria-pressed="true" title="العودة إلى تاريخ اليوم الحالي">يوم</button>
+                        <button type="button" class="home-day-reset-btn" id="btnHomeMonthReset" onclick="selectTimePeriod('month')" aria-pressed="false" title="عرض الشهر المحدد">شهر</button>
+                        <button type="button" class="home-day-reset-btn" id="btnHomeAllReset" onclick="selectTimePeriod('all')" aria-pressed="false" title="عرض إجمالي كل الفترات">الكل</button>
+                    </div>
+                    <div class="date-stepper-glass" id="dateStepperGlassContainer">
+                        <button type="button" class="date-arrow-svg-btn" id="btnHomePreviousDate" onclick="offsetActiveDate(-1)" title="اليوم السابق">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                        </button>
+                        <div class="date-label-wrapper" onclick="openHomeDatePickerModal()" title="اضغط لتحديد يوم أو فترة مخصصة">
+                            <span class="date-label-text" id="displayActiveDateText" aria-live="polite">2026/11/24</span>
+                            <input type="date" id="customStartDateInput" class="hidden-date-trigger-input" onchange="onCustomStartDatePicked(this.value)">
+                        </div>
+                        <button type="button" class="date-arrow-svg-btn" id="btnHomeNextDate" onclick="offsetActiveDate(1)" title="اليوم التالي">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- بطاقة الموقف العام للمحل (عمودان: الرصيد الكلي + إجمالي الديون) + زر الإجراء السريع -->
+                <div class="home-top-summary-row">
+                    <div class="home-top-overview-card" id="homeTopOverviewCard">
+                        <div class="home-overview-col">
+                            <span class="home-overview-title">الرصيد الكلي</span>
+                            <span class="home-overview-num green" id="homeNetBalanceCardVal">0</span>
+                        </div>
+                        <div class="home-overview-col">
+                            <span class="home-overview-title">إجمالي الديون</span>
+                            <span class="home-overview-num amber" id="homeDebtsBalanceCardVal">0</span>
+                        </div>
+                    </div>
+                    <div class="home-quick-btn-anchor">
+                        <button type="button" class="home-quick-squircle-btn" id="homeQuickActionBtn" data-action="invoice"
+                                oncontextmenu="return false;"
+                                title="ضغطة سريعة للتنفيذ • اضغط مطولاً (ثانية) لتغيير الإجراء">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                            <span id="homeQuickActionBtnLabel">فاتورة</span>
+                        </button>
+                        <div class="home-quick-popover" id="homeQuickActionMenu" onclick="event.stopPropagation()">
+                            <button type="button" class="home-quick-option" data-action="invoice" onclick="selectHomeQuickAction('invoice')">
+                                <span class="home-quick-dot" style="background:#F59E0B;"></span>
+                                <span>فاتورة</span>
+                            </button>
+                            <button type="button" class="home-quick-option" data-action="payment" onclick="selectHomeQuickAction('payment')">
+                                <span class="home-quick-dot" style="background:#10B981;"></span>
+                                <span>سند قبض</span>
+                            </button>
+                            <button type="button" class="home-quick-option" data-action="expense" onclick="selectHomeQuickAction('expense')">
+                                <span class="home-quick-dot" style="background:#EF4444;"></span>
+                                <span>مصروف</span>
+                            </button>
+                            <button type="button" class="home-quick-option" data-action="income" onclick="selectHomeQuickAction('income')">
+                                <span class="home-quick-dot" style="background:#0EA5E9;"></span>
+                                <span>دخل</span>
+                            </button>
+                        </div>
+                    </div>
+                    <button type="button" class="home-quick-squircle-btn home-calculator-btn" onclick="openCalculatorModal()" title="الآلة الحاسبة" aria-label="فتح الآلة الحاسبة" aria-haspopup="dialog">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="3"/><line x1="8" y1="6" x2="16" y2="6"/><circle cx="8" cy="11" r="1" fill="currentColor"/><circle cx="12" cy="11" r="1" fill="currentColor"/><circle cx="16" cy="11" r="1" fill="currentColor"/><circle cx="8" cy="15.5" r="1" fill="currentColor"/><circle cx="12" cy="15.5" r="1" fill="currentColor"/><circle cx="16" cy="15.5" r="1" fill="currentColor"/></svg>
+                    </button>
+                </div>
+
+                <!-- لوحة التحكم الرئيسية: شبكة 2x2 بأسلوب Apple / iOS -->
+                <div class="ios-dashboard-grid" id="homeDashboardStack">
+                    <button type="button" class="ios-grid-tile is-income" id="btnNavIncome" onclick="openSectionPage('INCOME', true)" title="فتح صفحة الدخل">
+                        <span class="ios-tile-icon-box green">
+                            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+                        </span>
+                        <span class="ios-tile-text-col">
+                            <span class="ios-tile-title" id="homeIncomeTileTitle">دخل اليوم</span>
+                            <span class="ios-tile-value green" id="homeTotalIncomeBanner">0</span>
+                        </span>
+                    </button>
+
+                    <button type="button" class="ios-grid-tile is-expense" id="btnNavExpense" onclick="openSectionPage('EXPENSE', true)" title="فتح صفحة المصروفات">
+                        <span class="ios-tile-icon-box red">
+                            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+                        </span>
+                        <span class="ios-tile-text-col">
+                            <span class="ios-tile-title" id="homeExpenseTileTitle">مصروفات اليوم</span>
+                            <span class="ios-tile-value red" id="homeTotalExpenseBanner">0</span>
+                        </span>
+                    </button>
+
+                    <button type="button" class="ios-grid-tile is-history" id="btnNavHistoryTile" onclick="openHomeHistory()" title="فتح سجل الحركات المالية">
+                        <span class="ios-tile-icon-box blue">
+                            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                        </span>
+                        <span class="ios-tile-text-col">
+                            <span class="ios-tile-title">سجل الحركات</span>
+                            <span class="ios-tile-sub" id="homeHistoryCountBanner">عرض الكل</span>
+                        </span>
+                    </button>
+
+                    <button type="button" class="ios-grid-tile is-clients" id="btnNavClients" onclick="openSectionPage('CLIENTS', true)" title="فتح صفحة الزبائن والذمم">
+                        <span class="ios-tile-icon-box amber">
+                            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        </span>
+                        <span class="ios-tile-text-col">
+                            <span class="ios-tile-title">الزبائن</span>
+                            <span class="ios-tile-sub amber" id="homeTotalDebtsBanner" style="color: var(--neon-amber);">0 دين اليوم</span>
+                        </span>
+                    </button>
+                </div>
+
+                <div class="home-equations-grid" id="homeDailyEquationCard">
+                    <div class="home-eq-mini-card">
+                        <div class="home-eq-line">
+                            <span>الدخل:</span>
+                            <span class="eq-num green" id="eqTodayIncome1">0</span>
+                        </div>
+                        <div class="home-eq-line">
+                            <span>+ الدين:</span>
+                            <span class="eq-num amber" id="eqTodayDebt">0</span>
+                        </div>
+                        <div class="home-eq-line is-result">
+                            <span>= المبيعات:</span>
+                            <span class="eq-num blue" id="eqTodaySales">0</span>
+                        </div>
+                    </div>
+
+                    <div class="home-eq-mini-card">
+                        <div class="home-eq-line">
+                            <span>الدخل:</span>
+                            <span class="eq-num green" id="eqTodayIncome2">0</span>
+                        </div>
+                        <div class="home-eq-line">
+                            <span>− المصروفات:</span>
+                            <span class="eq-num red" id="eqTodayExpense">0</span>
+                        </div>
+                        <div class="home-eq-line is-result">
+                            <span>= الصافي:</span>
+                            <span class="eq-num green" id="eqTodayNet">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 1B. صفحة الزبائن الكاملة -->
+            <div class="subpage-view-panel is-hidden" id="clientsFullView">
+                <div class="subpage-header-nav">
+                    <button class="back-nav-glass-icon-btn" onclick="navigateToHomeView()" title="رجوع للرئيسية">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                    </button>
+                    <span class="subpage-header-title">الزبائن والذمم</span>
+                    <button type="button" class="subpage-left-return-btn" onclick="navigateToHomeView()" title="عودة للرئيسية"><span>عودة</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+                </div>
+
+                <div class="section-add-action-row">
+                    <button type="button" class="section-primary-add-cta is-clients" onclick="openClientInvoiceModal()">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        <span>إضافة فاتورة زبون جديدة</span>
+                    </button>
+                    <button type="button" class="section-calc-quick-btn" onclick="openCalculatorModal('customer')" title="فتح الآلة الحاسبة لفاتورة زبون">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="3"/><line x1="8" y1="6" x2="16" y2="6"/><circle cx="8" cy="11" r="1" fill="currentColor"/><circle cx="12" cy="11" r="1" fill="currentColor"/><circle cx="16" cy="11" r="1" fill="currentColor"/><circle cx="8" cy="15.5" r="1" fill="currentColor"/><circle cx="12" cy="15.5" r="1" fill="currentColor"/><circle cx="16" cy="15.5" r="1" fill="currentColor"/></svg>
+                        <span>حاسبة</span>
+                    </button>
+                </div>
+
+                <div class="clients-page-search-wrapper" id="clientsPageSearchWrapper">
+                    <svg class="clients-page-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <input type="text" id="clientsPageSearchInput" class="clients-page-search-input"
+                           placeholder="ابحث باسم الزبون لعرض حسابه وحركاته..."
+                           autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"
+                           onfocus="openClientsPageDropdown()"
+                           oninput="onClientsPageSearchInput(this.value)">
+                    <button type="button" class="clients-page-search-clear" id="clientsPageSearchClearBtn" onclick="clearClientsPageSearch()" title="إلغاء البحث">✕</button>
+                    <div class="clients-page-dropdown" id="clientsPageSearchDropdown"></div>
+                </div>
+
+                <div class="clients-selected-panel" id="clientsPageSelectedPanel">
+                    <div class="client-statement-header-card" id="searchClientSummaryCard" style="margin: 0;">
+                        <div class="client-stmt-identity-right" style="margin-bottom: 12px;">
+                            <span class="apple-client-user-squircle">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            </span>
+                            <div class="client-statement-name" id="searchClientNameTitle" style="margin-bottom: 0; text-align: right;">اسم الزبون</div>
+                        </div>
+                        <div class="client-trio-metrics">
+                            <div class="trio-box-unit">
+                                <span class="trio-title">المطلوب الكلي</span>
+                                <span class="trio-val required" id="searchClientReqVal">0</span>
+                            </div>
+                            <div class="trio-box-unit">
+                                <span class="trio-title">المقبوض</span>
+                                <span class="trio-val paid" id="searchClientPaidVal">0</span>
+                            </div>
+                            <div class="trio-box-unit">
+                                <span class="trio-title" id="searchClientDebtLabel">الدين المتبقي</span>
+                                <span class="trio-val debt" id="searchClientDebtVal">0</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="statement-cards-stream" id="searchClientTxStream"></div>
+                </div>
+
+                <div class="section-header-bar" style="margin-top: 10px; padding-top: 10px; border-top: 2px solid var(--border-glass-strong);">
+                    <span class="section-title-label">حركات الزبائن</span>
+                    <span id="homeClientTxCountBadge" style="font-size: 0.82rem; color: var(--text-muted);">0 حركة</span>
+                </div>
+                <div class="category-cards-stack" id="homeClientTxContainer"></div>
+            </div>
+
+            <!-- 1C. صفحة المصروفات الكاملة -->
+            <div class="subpage-view-panel is-hidden" id="expenseFullView">
+                <div class="subpage-header-nav">
+                    <button class="back-nav-glass-icon-btn" onclick="navigateToHomeView()" title="رجوع للرئيسية">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                    </button>
+                    <span class="subpage-header-title">المصروفات</span>
+                    <button type="button" class="subpage-left-return-btn" onclick="navigateToHomeView()" title="عودة للرئيسية"><span>عودة</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+                </div>
+
+                <div class="section-add-action-row">
+                    <button type="button" class="section-primary-add-cta is-expense" onclick="openAddTransactionModal('EXPENSE')">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        <span>إضافة مصروف جديد</span>
+                    </button>
+                    <button type="button" class="section-calc-quick-btn" onclick="openCalculatorModal('expense')" title="فتح الآلة الحاسبة للمصروف">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="3"/><line x1="8" y1="6" x2="16" y2="6"/><circle cx="8" cy="11" r="1" fill="currentColor"/><circle cx="12" cy="11" r="1" fill="currentColor"/><circle cx="16" cy="11" r="1" fill="currentColor"/><circle cx="8" cy="15.5" r="1" fill="currentColor"/><circle cx="12" cy="15.5" r="1" fill="currentColor"/><circle cx="16" cy="15.5" r="1" fill="currentColor"/></svg>
+                        <span>حاسبة</span>
+                    </button>
+                </div>
+
+                <div class="clients-page-search-wrapper" style="margin-bottom: 10px;">
+                    <svg class="clients-page-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <input type="text" id="expensePageSearchInput" class="clients-page-search-input"
+                           placeholder="ابحث عن تصنيف مصروف..."
+                           autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"
+                           oninput="onExpenseSearchInput(this.value)">
+                    <button type="button" class="clients-page-search-clear" id="expensePageSearchClearBtn" onclick="clearExpenseSearch()" title="مسح البحث">✕</button>
+                </div>
+
+                <div class="section-header-bar">
+                    <span class="section-title-label">تصنيفات المصروفات</span>
+                </div>
+                <div class="category-cards-stack" id="expenseFullCardsContainer"></div>
+            </div>
+
+            <!-- 1D. صفحة الدخل الكاملة -->
+            <div class="subpage-view-panel is-hidden" id="incomeFullView">
+                <div class="subpage-header-nav">
+                    <button class="back-nav-glass-icon-btn" onclick="navigateToHomeView()" title="رجوع للرئيسية">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                    </button>
+                    <span class="subpage-header-title">الدخل</span>
+                    <button type="button" class="subpage-left-return-btn" onclick="navigateToHomeView()" title="عودة للرئيسية"><span>عودة</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+                </div>
+
+                <div class="section-add-action-row">
+                    <button type="button" class="section-primary-add-cta is-income" onclick="openAddTransactionModal('INCOME')">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        <span>إضافة دخل جديد</span>
+                    </button>
+                    <button type="button" class="section-calc-quick-btn" onclick="openCalculatorModal('income')" title="فتح الآلة الحاسبة للدخل">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="3"/><line x1="8" y1="6" x2="16" y2="6"/><circle cx="8" cy="11" r="1" fill="currentColor"/><circle cx="12" cy="11" r="1" fill="currentColor"/><circle cx="16" cy="11" r="1" fill="currentColor"/><circle cx="8" cy="15.5" r="1" fill="currentColor"/><circle cx="12" cy="15.5" r="1" fill="currentColor"/><circle cx="16" cy="15.5" r="1" fill="currentColor"/></svg>
+                        <span>حاسبة</span>
+                    </button>
+                </div>
+
+                <div class="clients-page-search-wrapper" style="margin-bottom: 10px;">
+                    <svg class="clients-page-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <input type="text" id="incomePageSearchInput" class="clients-page-search-input"
+                           placeholder="ابحث عن تصنيف دخل..."
+                           autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"
+                           oninput="onIncomeSearchInput(this.value)">
+                    <button type="button" class="clients-page-search-clear" id="incomePageSearchClearBtn" onclick="clearIncomeSearch()" title="مسح البحث">✕</button>
+                </div>
+
+                <div class="section-header-bar">
+                    <span class="section-title-label">تصنيفات الدخل</span>
+                </div>
+                <div class="category-cards-stack" id="incomeFullCardsContainer"></div>
+            </div>
+
+            <!-- 2. شاشة سجل الحركات والتقارير -->
+            <div class="subpage-view-panel is-hidden" id="reportsHistoryView">
+                <div class="subpage-header-nav">
+                    <button class="back-nav-glass-icon-btn" onclick="navigateBackFromHistoryView()" title="رجوع">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                    </button>
+                    <span class="subpage-header-title">سجل الحركات المالية</span>
+                    <button type="button" class="subpage-left-return-btn" onclick="navigateBackFromHistoryView()" title="عودة"><span>عودة</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+                </div>
+
+                <div class="active-category-filter-pill-bar" id="categoryActiveFilterBar">
+                    <span style="font-size: 0.82rem; color: var(--text-secondary);">حركات هذا الصنف فقط:</span>
+                    <div class="category-filter-tag">
+                        <span id="activeFilteredCategoryName">التصنيف</span>
+                        <button type="button" class="clear-cat-filter-btn" onclick="clearCategoryFilter()" title="إلغاء فلترة الصنف">✕</button>
+                    </div>
+                </div>
+
+                <div class="history-search-bar">
+                    <svg class="history-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <input type="text" id="historySearchInput" class="history-search-input" placeholder="ابحث في السجل (التصنيف، المبلغ، الزبون، الملاحظة)..." autocomplete="off" oninput="renderMainState()">
+                </div>
+
+                <div class="history-scope-toggle-bar" id="historyTimeScopeBar">
+                    <button type="button" class="history-scope-btn is-active" id="btnHistoryScopeAll" onclick="setHistoryTimeScope('ALL')">كل الحركات</button>
+                    <button type="button" class="history-scope-btn" id="btnHistoryScopeToday" onclick="setHistoryTimeScope('TODAY')">تاريخ مخصص</button>
+                </div>
+                <div class="history-custom-range-bar" id="historyCustomRangeBar">
+                    <div class="history-range-field">
+                        <span class="history-range-label">من تاريخ</span>
+                        <input type="date" id="historyRangeStartInput" class="history-range-input" onchange="onHistoryRangeChanged()">
+                    </div>
+                    <div class="history-range-field">
+                        <span class="history-range-label">إلى تاريخ</span>
+                        <input type="date" id="historyRangeEndInput" class="history-range-input" onchange="onHistoryRangeChanged()">
+                    </div>
+                </div>
+                <div class="history-wallets-pill-bar" id="historyWalletsDynamicBar"></div>
+
+                <div class="kpi-reports-matrix">
+                    <div class="kpi-fixed-top-income" id="kpiFilterIncomeCard" onclick="toggleHistoryReportTypeFilter('INCOME')" title="اضغط لعرض حركات الدخل فقط">
+                        <span class="kpi-income-title">إجمالي الدخل</span>
+                        <span class="kpi-income-big-num" id="kpiFixedIncomeTopNumber">0</span>
+                    </div>
+
+                    <div class="kpi-sub-card expense-card-fixed" id="kpiFilterExpenseCard" onclick="toggleHistoryReportTypeFilter('EXPENSE')" title="اضغط لعرض حركات المصروفات فقط">
+                        <span class="kpi-sub-label">إجمالي المصروفات</span>
+                        <span class="kpi-sub-num red" id="kpiExpenseNumber">0</span>
+                    </div>
+
+                    <div class="kpi-sub-card balance-card-fixed" onclick="toggleHistoryReportTypeFilter('ALL')" title="اضغط لعرض جميع الحركات">
+                        <span class="kpi-sub-label">الرصيد المتبقي</span>
+                        <span class="kpi-sub-num blue" id="netBalanceNumber">0</span>
+                    </div>
+                </div>
+
+                <div class="section-header-bar">
+                    <span class="section-title-label">الحركات المسجلة</span>
+                    <span id="historyRecordsBadgeCount" style="font-size: 0.82rem; color: var(--text-muted);">0 حركة</span>
+                </div>
+
+                <div class="history-stream-box" id="historyStreamContainer"></div>
+            </div>
+
+            <!-- 3. شاشة كشف حساب زبون تفصيلي -->
+            <div class="subpage-view-panel is-hidden" id="clientStatementView">
+                <div class="subpage-header-nav">
+                    <button class="back-nav-glass-icon-btn" onclick="openSectionPage('CLIENTS', false, false)" title="رجوع للزبائن">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                    </button>
+                    <span class="subpage-header-title">كشف حساب زبون</span>
+                    <button type="button" class="subpage-left-return-btn" onclick="openSectionPage('CLIENTS', false, false)" title="عودة للزبائن"><span>عودة</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+                </div>
+
+                <div class="client-statement-header-card">
+                    <div class="client-stmt-name-bar">
+                    <div class="client-stmt-identity-right">
+                        <div class="client-avatar-anchor">
+                            <div class="client-avatar-widget is-statement" id="statementClientAvatarBox" onclick="handleCustomerAvatarClick(event, activeStatementClient, 'statementAvatarMenu')" title="صورة الزبون">
+                                <img id="statementClientAvatarImg" class="client-avatar-img" alt="صورة الزبون" style="display:none;">
+                                <span id="statementClientAvatarPlaceholder" class="client-avatar-placeholder">
+                                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                                </span>
+                            </div>
+                            <div class="client-avatar-popover" id="statementAvatarMenu" onclick="event.stopPropagation()">
+                                <button type="button" class="client-avatar-popover-btn" onclick="closeCustomerAvatarMenus(); triggerCustomerAvatarUpload(activeStatementClient);">تغيير الصورة</button>
+                                <button type="button" class="client-avatar-popover-btn is-danger" onclick="closeCustomerAvatarMenus(); confirmDeleteCustomerAvatar(activeStatementClient);">حذف الصورة</button>
+                            </div>
+                        </div>
+                        <div class="client-statement-name" id="statementClientName" style="margin-bottom: 0; text-align: right;">اسم الزبون</div>
+                    </div>
+                        <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
+                            <button type="button" class="ios-stmt-whatsapp-btn" id="stmtWhatsappShareBtn" onclick="shareClientStatementWhatsApp()" title="مشاركة كشف الحساب عبر واتساب">
+                                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                            </button>
+                            <div style="position: relative; flex-shrink: 0;">
+                                <button type="button" class="ios-stmt-plus-btn" id="stmtPlusActionBtn" onclick="toggleStatementActionMenu(event)" title="إضافة فاتورة أو سداد للزبون">
+                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                                </button>
+                                <div class="statement-dropdown-menu" id="statementActionDropdownMenu" style="top: 50px;">
+                                    <button type="button" class="statement-dropdown-item new-inv-item" onclick="onSelectStatementAction('invoice')">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                                        <span>فاتورة مبيعات</span>
+                                    </button>
+                                    <button type="button" class="statement-dropdown-item pay-debt-item" onclick="onSelectStatementAction('payment')">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                                        <span>سند قبض / سداد دين</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="client-trio-metrics">
+                        <div class="trio-box-unit">
+                            <span class="trio-title">المطلوب الكلي</span>
+                            <span class="trio-val required" id="stmtReqVal">0</span>
+                        </div>
+                        <div class="trio-box-unit">
+                            <span class="trio-title">المدفوع (إيراد)</span>
+                            <span class="trio-val paid" id="stmtPaidVal">0</span>
+                        </div>
+                        <div class="trio-box-unit">
+                            <span class="trio-title" id="stmtDebtLabel">الدين المتبقي</span>
+                            <span class="trio-val debt" id="stmtDebtVal">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-header-bar" style="padding-bottom: 4px;">
+                    <span class="section-title-label">تفاصيل العمليات والفواتير</span>
+                </div>
+
+                <div class="statement-cards-stream" id="statementCardsStream"></div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- Modal 1: إضافة / تعديل حركة عامة -->
+<div class="glass-modal-backdrop" id="addTxModalSheet">
+    <div class="glass-modal-sheet" onclick="event.stopPropagation()">
+        <div class="modal-sheet-header">
+            <span class="modal-sheet-title" id="modalSheetFormTitle">إضافة حركة مالية</span>
+            <button class="icon-action-svg-btn" onclick="closeGlassModal('addTxModalSheet')">✕</button>
+        </div>
+
+        <div class="modal-sheet-scroll-body">
+            <div class="type-selector-dual" style="display: none;">
+                <button type="button" class="type-pill-btn expense active" id="btnModalTypeExpense" onclick="setModalTransactionType('EXPENSE')">
+                    <span class="neon-status-dot red"></span>
+                    <span>مصروف</span>
+                </button>
+                <button type="button" class="type-pill-btn income" id="btnModalTypeIncome" onclick="setModalTransactionType('INCOME')">
+                    <span class="neon-status-dot green"></span>
+                    <span>دخل</span>
+                </button>
+            </div>
+
+            <div class="dual-split-row">
+                <div class="form-row-group">
+                    <span class="form-label-txt">المبلغ</span>
+                    <input type="text" inputmode="decimal" id="inputTxAmount" class="form-input-control" placeholder=""
+                           autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done"
+                           data-form-type="other" data-lpignore="true" data-1p-ignore="true" aria-autocomplete="none"
+                           onfocus="handleNumberInputFocus(this)" oninput="handleNumberInputInput(this)">
+                </div>
+                <div class="form-row-group">
+                    <span class="form-label-txt">التصنيف</span>
+                    <div class="searchable-dropdown-wrapper" id="categoryDropdownWrapper">
+                        <input type="text" id="inputTxCategory" class="form-input-control category-input-field" placeholder="اختر أو اكتب التصنيف..."
+                               autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done"
+                               data-form-type="other" data-lpignore="true" data-1p-ignore="true" aria-autocomplete="none"
+                               onfocus="handleCategoryInputFocus(this)" oninput="handleCategoryInputTyping(this.value)" onclick="openCategoryDropdown()">
+                        <button type="button" class="dropdown-chevron-btn" id="categoryDropdownChevronBtn" onclick="toggleCategoryDropdown(event)" title="عرض قائمة التصنيفات">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                        </button>
+                        <div class="custom-dropdown-panel" id="categoryDropdownPanel" style="display: none;">
+                            <div class="custom-dropdown-list" id="categoryDropdownList"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-row-group">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap: 8px;">
+                    <span class="form-label-txt" id="modalWalletFieldLabel">وسيلة الدفع</span>
+                    <span id="modalWalletBalIndicator" style="font-size:0.95rem; font-weight: 800;"></span>
+                </div>
+                <button type="button" class="form-input-control custom-wallet-trigger-btn" id="modalTxWalletTriggerBtn" onclick="openWalletPickerModal('modalTxWalletSelect')">
+                    <div class="wallet-trigger-left">
+                        <svg class="wallet-trigger-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+                        <span id="modalTxWalletSelectDisplay">كاش</span>
+                    </div>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+                <select id="modalTxWalletSelect" style="display:none;" onchange="updateModalWalletBalancePreview()"></select>
+            </div>
+
+            <div class="form-row-group">
+                <span class="form-label-txt">ملاحظات إضافية</span>
+                <input type="text" id="inputTxNote" class="form-input-control" placeholder="وصف اختياري..."
+                       autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done"
+                       data-form-type="other" data-lpignore="true" data-1p-ignore="true" aria-autocomplete="none"
+                       onfocus="handleInputAutoSelect(this)" onpointerup="handleInputAutoSelect(this)">
+            </div>
+        </div>
+
+        <div class="modal-sheet-footer">
+            <div class="modal-footer-actions-grid">
+                <button type="button" class="commit-glass-btn" id="btnSubmitTxRecord" onclick="executeCommitTransaction()">حفظ الحركة</button>
+                <button type="button" class="modal-cancel-btn" onclick="closeGlassModal('addTxModalSheet')">إلغاء الأمر</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal 2: فاتورة زبون -->
+<div class="glass-modal-backdrop" id="clientInvoiceModal">
+    <div class="glass-modal-sheet" onclick="event.stopPropagation()">
+        <div class="modal-sheet-header">
+            <div class="invoice-header-title-with-avatar">
+                <div class="client-avatar-anchor">
+                    <div class="client-avatar-widget is-invoice" id="invoiceModalAvatarBox" onclick="handleCustomerAvatarClick(event, getInvoiceAvatarClientName(), 'invoiceAvatarMenu')" title="صورة الزبون">
+                        <img id="invoiceModalAvatarImg" class="client-avatar-img" alt="صورة الزبون" style="display:none;">
+                        <span id="invoiceModalAvatarPlaceholder" class="client-avatar-placeholder">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                        </span>
+                    </div>
+                    <div class="client-avatar-popover" id="invoiceAvatarMenu" onclick="event.stopPropagation()">
+                        <button type="button" class="client-avatar-popover-btn" onclick="closeCustomerAvatarMenus(); triggerCustomerAvatarUpload(getInvoiceAvatarClientName());">تغيير الصورة</button>
+                        <button type="button" class="client-avatar-popover-btn is-danger" onclick="closeCustomerAvatarMenus(); confirmDeleteCustomerAvatar(getInvoiceAvatarClientName());">حذف الصورة</button>
+                    </div>
+                </div>
+                <span class="modal-sheet-title" id="clientInvoiceModalTitle">فاتورة مبيعات لزبون</span>
+            </div>
+            <button class="icon-action-svg-btn" onclick="closeGlassModal('clientInvoiceModal')">✕</button>
+        </div>
+        <input type="file" id="customerAvatarFileInput" accept="image/*" style="display:none;" onchange="handleCustomerAvatarFileSelected(event)">
+
+        <div class="modal-sheet-scroll-body">
+            <div class="form-row-group client-inline-row">
+                <span class="form-label-txt">اسم الزبون</span>
+                <div class="searchable-dropdown-wrapper" id="clientDropdownWrapper">
+                    <input type="text" id="invClientName" class="form-input-control category-input-field" placeholder="اختر أو اكتب اسم الزبون..."
+                           autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done"
+                           data-form-type="other" data-lpignore="true" data-1p-ignore="true" aria-autocomplete="none"
+                           onfocus="handleClientInputFocus(this)" oninput="handleClientInputTyping(this.value)" onclick="openClientDropdown()">
+                    <button type="button" class="dropdown-chevron-btn" id="clientDropdownChevronBtn" onclick="toggleClientDropdown(event)" title="عرض قائمة الزبائن">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div class="custom-dropdown-panel" id="clientDropdownPanel" style="display: none;">
+                        <div class="custom-dropdown-list" id="clientDropdownList"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dual-split-row">
+                <div class="form-row-group">
+                    <span class="form-label-txt">المبلغ المطلوب</span>
+                    <input type="text" inputmode="decimal" id="invTotalAmount" class="form-input-control" placeholder=""
+                           autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done"
+                           data-form-type="other" data-lpignore="true" data-1p-ignore="true" aria-autocomplete="none"
+                           onfocus="handleNumberInputFocus(this)" oninput="handleNumberInputInput(this)">
+                </div>
+                <div class="form-row-group">
+                    <span class="form-label-txt">المدفوع نقداً</span>
+                    <input type="text" inputmode="decimal" id="invPaidAmount" class="form-input-control" placeholder=""
+                           autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done"
+                           data-form-type="other" data-lpignore="true" data-1p-ignore="true" aria-autocomplete="none"
+                           onfocus="handleNumberInputFocus(this)" oninput="handleNumberInputInput(this)">
+                </div>
+            </div>
+
+            <div class="invoice-half-grid">
+                <div class="form-row-group">
+                    <span class="form-label-txt" id="invDebtPreviewLabel" style="color: var(--neon-amber); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">المتبقي كدَين مسجل:</span>
+                    <div id="invDebtPreviewBox">
+                        <span style="font-size:1.05rem; color:var(--neon-amber); font-weight: 600; direction:ltr;" id="invDebtPreview">0</span>
+                    </div>
+                </div>
+                <div class="form-row-group">
+                    <span class="form-label-txt">وسيلة قبض الكاش</span>
+                    <button type="button" class="form-input-control custom-wallet-trigger-btn" id="clientInvoiceMethodTriggerBtn" onclick="openWalletPickerModal('clientInvoiceMethod')">
+                        <div class="wallet-trigger-left">
+                            <svg class="wallet-trigger-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+                            <span id="clientInvoiceMethodDisplay">كاش</span>
+                        </div>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <select id="clientInvoiceMethod" style="display:none;"></select>
+                </div>
+            </div>
+
+            <div class="form-row-group" style="margin-bottom: 0;">
+                <span class="form-label-txt">بيان الفاتورة / البضاعة</span>
+                <input type="text" id="invDesc" class="form-input-control" placeholder="تفاصيل الفاتورة..."
+                       autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done"
+                       data-form-type="other" data-lpignore="true" data-1p-ignore="true"
+                       aria-autocomplete="none" onfocus="handleInputAutoSelect(this)" onpointerup="handleInputAutoSelect(this)">
+            </div>
+        </div>
+
+        <div class="modal-sheet-footer">
+            <div class="modal-footer-actions-grid">
+                <button type="button" class="commit-glass-btn" id="btnCommitClientInvoice" onclick="executeCommitClientInvoice()">حفظ الفاتورة وترحيل الأرصدة</button>
+                <button type="button" class="modal-cancel-btn" onclick="closeGlassModal('clientInvoiceModal')">إلغاء الأمر</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal 3: قبض دفعة سداد دين -->
+<div class="glass-modal-backdrop" id="clientPaymentModal">
+    <div class="glass-modal-sheet" onclick="event.stopPropagation()">
+        <div class="modal-sheet-header">
+            <span class="modal-sheet-title" id="clientPaymentModalTitle">قبض دفعة سداد دَين</span>
+            <button class="icon-action-svg-btn" onclick="closeGlassModal('clientPaymentModal')">✕</button>
+        </div>
+
+        <div class="modal-sheet-scroll-body">
+            <div class="form-row-group">
+                <span class="form-label-txt">اسم الزبون</span>
+                <input type="text" id="payClientName" class="form-input-control" readonly style="color: var(--neon-amber) !important; font-weight: 600;">
+            </div>
+
+            <div class="dual-split-row">
+                <div class="form-row-group">
+                    <span class="form-label-txt">المبلغ المسدد</span>
+                    <input type="text" inputmode="decimal" id="clientSettlementAmount" class="form-input-control" placeholder=""
+                           autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done"
+                           data-form-type="other" data-lpignore="true" data-1p-ignore="true" aria-autocomplete="none"
+                           onfocus="handleNumberInputFocus(this)" oninput="handleNumberInputInput(this)">
+                </div>
+                <div class="form-row-group">
+                    <span class="form-label-txt">وسيلة القبض</span>
+                    <button type="button" class="form-input-control custom-wallet-trigger-btn" id="clientSettlementMethodTriggerBtn" onclick="openWalletPickerModal('clientSettlementMethod')">
+                        <div class="wallet-trigger-left">
+                            <svg class="wallet-trigger-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+                            <span id="clientSettlementMethodDisplay">كاش</span>
+                        </div>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <select id="clientSettlementMethod" style="display:none;"></select>
+                </div>
+            </div>
+
+            <div class="dual-split-row">
+                <div class="form-row-group">
+                    <span class="form-label-txt">التاريخ</span>
+                    <input type="date" id="clientSettlementDate" class="form-input-control" dir="ltr" style="text-align: center;">
+                </div>
+                <div class="form-row-group">
+                    <span class="form-label-txt">ملاحظة / وصل</span>
+                    <input type="text" id="payNote" class="form-input-control" placeholder="دفعة نقدية..."
+                           autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done"
+                           data-form-type="other" data-lpignore="true" data-1p-ignore="true" aria-autocomplete="none"
+                           onfocus="handleInputAutoSelect(this)" onpointerup="handleInputAutoSelect(this)">
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-sheet-footer">
+            <div class="modal-footer-actions-grid">
+                <button type="button" class="commit-glass-btn" id="btnCommitClientPayment" onclick="executeCommitClientPayment()">تأكيد سداد الدفعة وإيداعها</button>
+                <button type="button" class="modal-cancel-btn" onclick="closeGlassModal('clientPaymentModal')">إلغاء الأمر</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal 4: الإعدادات والبيانات -->
+<div class="glass-modal-backdrop" id="settingsModal" onclick="closeGlassModal('settingsModal')">
+    <div class="glass-modal-sheet" onclick="event.stopPropagation()">
+        <div class="modal-sheet-header">
+            <span class="modal-sheet-title">الإعدادات والبيانات</span>
+            <button class="icon-action-svg-btn" onclick="closeGlassModal('settingsModal')">✕</button>
+        </div>
+
+        <div class="modal-sheet-scroll-body">
+            <div class="trial-quota-status-row" id="trialQuotaStatusBadge">
+                النسخة التجريبية: متبقي 30 من 30 قيد
+            </div>
+
+            <div class="wallets-management-card" style="margin-top: 4px; margin-bottom: 8px;">
+                <div class="wallets-manage-title">اسم البرنامج / المتجر (يظهر في رأس الصفحة):</div>
+                <div class="wallets-add-inline-form">
+                    <input type="text" id="appTitleSettingInput" class="form-input-control wallets-add-input"
+                           maxlength="40" placeholder="اكتب اسم البرنامج هنا..." onkeydown="if(event.key==='Enter') saveAppTitleFromSettings()">
+                    <button type="button" class="wallets-add-btn" onclick="saveAppTitleFromSettings()">حفظ</button>
+                </div>
+                <div class="shop-title-limit-hint">الحد الأقصى 5 كلمات (40 حرفاً)</div>
+            </div>
+
+            <div class="settings-grid-actions">
+                <button class="setting-box-card" onclick="exportDataJSON()">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent-primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    <span>تصدير نسخة JSON</span>
+                </button>
+                <button class="setting-box-card" onclick="document.getElementById('fileImportInput').click()">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--neon-green)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    <span>استيراد دمج JSON</span>
+                </button>
+                <button class="setting-box-card danger" style="grid-column: span 2;" onclick="requestClearAllRecords()">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--neon-red)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                    <span>مسح كافة البيانات</span>
+                </button>
+            </div>
+
+            <input type="file" id="fileImportInput" accept=".json" style="display:none;" onchange="importDataJSON(event)">
+        </div>
+    </div>
+</div>
+
+<!-- Modal 4C: الأمان والربط (المزامنة السحابية وكلمات المرور) -->
+<div class="glass-modal-backdrop" id="securitySyncModal" style="z-index: 265;" onclick="closeGlassModal('securitySyncModal')">
+    <div class="glass-modal-sheet" onclick="event.stopPropagation()" style="width: 95%; max-width: 480px;">
+        <div class="modal-sheet-header">
+            <span class="modal-sheet-title">الأمان والربط</span>
+            <button class="icon-action-svg-btn" onclick="closeGlassModal('securitySyncModal')">✕</button>
+        </div>
+        <div class="modal-sheet-scroll-body" style="padding-bottom: 4px;">
+            <div class="cloud-sync-card" id="cloudSyncSettingsCard">
+                <div class="cloud-sync-header">
+                    <span class="wallets-manage-title">المزامنة ومعرّف الجهاز</span>
+                    <span class="cloud-sync-status-pill is-local" id="cloudSyncStatusBadge">حفظ محلي</span>
+                </div>
+                <div class="device-id-display-row">
+                    <div class="device-id-meta-col">
+                        <span class="device-id-caption">كود هذا الجهاز:</span>
+                        <span class="device-id-code-txt" id="settingsCurrentDeviceId">DEV-000000</span>
+                    </div>
+                    <button type="button" class="device-copy-btn" onclick="copyDeviceIdToClipboard()">نسخ الكود</button>
+                </div>
+                <button type="button" class="device-return-orig-btn is-full-row" id="returnOriginalDeviceBtn" style="display:none;" onclick="returnToOriginalDeviceId()">العودة لجهازي الأصلي</button>
+                <div class="security-divider-section">
+                    <span style="font-size:0.82rem; color:var(--text-secondary); font-weight:800 !important;">ربط جهاز آخر / استعادة حساب:</span>
+                    <div class="security-compact-row">
+                        <input type="text" id="linkOtherDeviceIdInput" class="form-input-control security-compact-input"
+                               placeholder="أدخل كود الجهاز (DEV-8A4K92)..." dir="ltr" style="text-align:center; text-transform:uppercase;"
+                               autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false">
+                        <button type="button" class="security-compact-btn is-blue" onclick="linkAndRestoreDeviceId()">ربط واستعادة</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="security-settings-card" id="securitySettingsCard">
+                <div class="wallets-manage-title">الأمان وكلمات المرور</div>
+
+                <div class="security-sub-box">
+                    <div class="security-sub-header">
+                        <span class="security-sub-title">قفل الدخول للبرنامج</span>
+                        <span class="security-status-badge is-disabled" id="appLockStatusBadge">غير مفعّلة</span>
+                    </div>
+                    <div id="appLockDisabledControls" class="security-compact-row">
+                        <input type="password" id="newAppLockPwdInput" class="form-input-control security-compact-input" placeholder="أدخل كلمة مرور الدخول..." autocomplete="new-password" onkeydown="if(event.key==='Enter') enableSecurityPassword('appLock')">
+                        <button type="button" class="security-compact-btn is-amber" onclick="enableSecurityPassword('appLock')">تفعيل وحفظ</button>
+                    </div>
+                    <div id="appLockEnabledControls" class="security-actions-row" style="display:none;">
+                        <button type="button" class="security-action-btn is-change" onclick="openSecurityActionPrompt('appLock', 'change')">تغيير كلمة المرور</button>
+                        <button type="button" class="security-action-btn is-disable" onclick="openSecurityActionPrompt('appLock', 'disable')">إلغاء الحماية</button>
+                    </div>
+                </div>
+
+                <div class="security-sub-box">
+                    <div class="security-sub-header">
+                        <span class="security-sub-title">حماية عمليات الحذف</span>
+                        <span class="security-status-badge is-disabled" id="deletePwdStatusBadge">غير مفعّلة</span>
+                    </div>
+                    <div id="deletePwdDisabledControls" class="security-compact-row">
+                        <input type="password" id="newDeletePwdInput" class="form-input-control security-compact-input" placeholder="أدخل كلمة مرور الحذف..." autocomplete="new-password" onkeydown="if(event.key==='Enter') enableSecurityPassword('delete')">
+                        <button type="button" class="security-compact-btn is-amber" onclick="enableSecurityPassword('delete')">تفعيل وحفظ</button>
+                    </div>
+                    <div id="deletePwdEnabledControls" class="security-actions-row" style="display:none;">
+                        <button type="button" class="security-action-btn is-change" onclick="openSecurityActionPrompt('delete', 'change')">تغيير كلمة المرور</button>
+                        <button type="button" class="security-action-btn is-disable" onclick="openSecurityActionPrompt('delete', 'disable')">إلغاء الحماية</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal 5: الآلة الحاسبة -->
+<div class="glass-modal-backdrop" id="calculatorModal" onclick="closeCalculatorModal()">
+    <div class="glass-modal-sheet calc-sheet-container" onclick="event.stopPropagation()">
+        <div class="modal-sheet-header">
+            <span class="modal-sheet-title">الآلة الحاسبة</span>
+            <button class="icon-action-svg-btn" onclick="closeCalculatorModal()">✕</button>
+        </div>
+        <div class="calc-display-panel" dir="ltr">
+            <div class="calc-expr-line" id="calcDisplayExpr">&nbsp;</div>
+            <div class="calc-main-result" id="calcDisplayMain">0</div>
+        </div>
+        <div class="calc-keypad-grid">
+            <button type="button" class="calc-btn btn-func-danger" onclick="calcInput('C')">C</button>
+            <button type="button" class="calc-btn" onclick="calcInput('BACK')">⌫</button>
+            <button type="button" class="calc-btn btn-op" onclick="calcInput('%')">%</button>
+            <button type="button" class="calc-btn btn-op" onclick="calcInput('/')">÷</button>
+
+            <button type="button" class="calc-btn" onclick="calcInput('7')">7</button>
+            <button type="button" class="calc-btn" onclick="calcInput('8')">8</button>
+            <button type="button" class="calc-btn" onclick="calcInput('9')">9</button>
+            <button type="button" class="calc-btn btn-op" onclick="calcInput('*')">×</button>
+
+            <button type="button" class="calc-btn" onclick="calcInput('4')">4</button>
+            <button type="button" class="calc-btn" onclick="calcInput('5')">5</button>
+            <button type="button" class="calc-btn" onclick="calcInput('6')">6</button>
+            <button type="button" class="calc-btn btn-op" onclick="calcInput('-')">-</button>
+
+            <button type="button" class="calc-btn" onclick="calcInput('1')">1</button>
+            <button type="button" class="calc-btn" onclick="calcInput('2')">2</button>
+            <button type="button" class="calc-btn" onclick="calcInput('3')">3</button>
+            <button type="button" class="calc-btn btn-op" onclick="calcInput('+')">+</button>
+
+            <button type="button" class="calc-btn" onclick="calcInput('+/-')">±</button>
+            <button type="button" class="calc-btn" onclick="calcInput('0')">0</button>
+            <button type="button" class="calc-btn" onclick="calcInput('.')">.</button>
+            <button type="button" class="calc-btn btn-equal" onclick="calcInput('=')">=</button>
+        </div>
+        <button type="button" class="calc-apply-tx-btn" id="calcApplyTxBtn" style="padding: 15px; font-size: 1.05rem; font-weight: 800 !important;" onclick="applyCalcResult()">
+            اعتماد الرقم في البطاقة
+        </button>
+    </div>
+</div>
+
+<!-- Modal 6: نافذة التأكيد العامة -->
+<div class="glass-modal-backdrop" id="confirmAlertModal">
+    <div class="confirm-dialog-wrapper" role="alertdialog" aria-modal="true" aria-labelledby="confirmBoxHeader" aria-describedby="confirmBoxMessage" onclick="event.stopPropagation()" onkeydown="handleDialogKeydown(event, 'confirmAlertModal')">
+        <div class="confirm-dialog-title" id="confirmBoxHeader">تأكيد</div>
+        <div class="confirm-dialog-msg" id="confirmBoxMessage">هل أنت متأكد؟</div>
+        <div id="confirmDeleteWordBox" style="margin-bottom:14px;" hidden>
+            <label for="confirmDeleteWordInput" style="display:block; margin-bottom:5px;">اكتب كلمة (حذف) في المربع أدناه لتأكيد المسح:</label>
+            <input type="text" id="confirmDeleteWordInput" class="form-input-control" placeholder="حذف" style="text-align:center;" autocomplete="off" autocorrect="off" spellcheck="false" oninput="syncConfirmDeleteWord()">
+        </div>
+        <div id="confirmDeletePwdBox" style="display:none; margin-bottom:14px; text-align:right;">
+            <span class="form-label-txt" style="display:block; margin-bottom:5px;">أدخل كلمة مرور الحذف للتأكيد:</span>
+            <input type="password" id="confirmDeletePwdInput" class="form-input-control" placeholder="كلمة مرور الحذف..." style="text-align:center;" autocomplete="off" onkeydown="if(event.key==='Enter') runApprovedAction()">
+            <div id="confirmDeletePwdErr" style="display:none; color:var(--neon-red); font-size:0.82rem; margin-top:5px; text-align:center;">كلمة مرور الحذف غير صحيحة!</div>
+        </div>
+        <div class="confirm-dialog-buttons">
+            <button type="button" class="confirm-button-unit" id="confirmCancelBtn" onclick="closeGlassModal('confirmAlertModal')">إلغاء</button>
+            <button type="button" class="confirm-button-unit danger" id="confirmApprovedBtn" onclick="runApprovedAction()">تأكيد الحذف</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: اختيار وسيلة الدفع -->
+<div class="glass-modal-backdrop" id="walletPickerGlassModal" style="z-index: 300;" onclick="closeGlassModal('walletPickerGlassModal')">
+    <div class="glass-modal-sheet" onclick="event.stopPropagation()" style="max-width: 380px;">
+        <div class="modal-sheet-header">
+            <div style="display:flex; align-items:center; gap:8px;">
+                <div style="width:32px; height:32px; border-radius:10px; background:var(--accent-subtle); display:flex; align-items:center; justify-content:center; color:var(--accent-primary);">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+                </div>
+                <span class="modal-sheet-title">اختيار وسيلة الدفع</span>
+            </div>
+            <button class="icon-action-svg-btn" onclick="closeGlassModal('walletPickerGlassModal')">✕</button>
+        </div>
+        <div class="modal-sheet-scroll-body" id="walletPickerCardsContainer" style="padding: 6px 0; display:flex; flex-direction:column; gap:8px;"></div>
+    </div>
+</div>
+
+<!-- Modal 7: نافذة تحذير وتأكيد الخروج -->
+<div class="glass-modal-backdrop" id="exitAppConfirmModal" style="z-index: 10005;">
+    <div class="confirm-dialog-wrapper" onclick="event.stopPropagation()">
+        <div style="width: 52px; height: 52px; border-radius: 50%; background: var(--neon-amber-subtle); border: 1px solid var(--neon-amber-border); display: flex; align-items: center; justify-content: center; margin: 0 auto 12px auto; color: var(--neon-amber);">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                <line x1="12" y1="9" x2="12" y2="13"></line>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+        </div>
+        <div class="confirm-dialog-title" style="font-size: 1.1rem; font-weight: 600; color: var(--text-main);">تنبيه: الخروج من البرنامج</div>
+        <div class="confirm-dialog-msg" style="margin-bottom: 20px; line-height: 1.6; font-size: 0.9rem;">
+            هل تريد بالتأكيد إغلاق التطبيق والخروج الآن؟<br>
+            <span style="display:inline-block; margin-top: 6px; font-size: 0.78rem; color: var(--neon-green); font-weight: 600;">✓ جميع حساباتك وبياناتك محفوظة بأمان</span>
+        </div>
+        <div class="confirm-dialog-buttons">
+            <button type="button" class="confirm-button-unit" style="background: var(--neon-green-subtle); border-color: var(--neon-green-border); color: var(--neon-green); font-weight: 600; font-size: 0.9rem;" onclick="dismissExitPrompt()">البقاء في البرنامج</button>
+            <button type="button" class="confirm-button-unit danger" style="font-size: 0.9rem;" onclick="confirmExitProgram()">تأكيد الخروج</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: تفاصيل حركات صنف محدد -->
+<div class="glass-modal-backdrop" id="categoryDetailModal" onclick="closeGlassModal('categoryDetailModal')">
+    <div class="glass-modal-sheet" onclick="event.stopPropagation()">
+        <div class="modal-sheet-header">
+            <span class="modal-sheet-title" id="categoryDetailModalTitle">تفاصيل الصنف</span>
+            <button class="icon-action-svg-btn" onclick="closeGlassModal('categoryDetailModal')">✕</button>
+        </div>
+        <div class="cat-detail-summary-bar" id="categoryDetailSummaryBar">
+            <span class="cat-detail-summary-count" id="categoryDetailCountVal">0 حركة</span>
+            <span class="cat-detail-summary-total" id="categoryDetailTotalVal">0</span>
+        </div>
+        <div class="modal-sheet-scroll-body">
+            <div class="cat-detail-tx-list" id="categoryDetailTxList"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: اختيار يوم محدد أو فترة مخصصة للشاشة الرئيسية -->
+<div class="glass-modal-backdrop" id="homeDatePickerModal" onclick="closeGlassModal('homeDatePickerModal')">
+    <div class="glass-modal-sheet" onclick="event.stopPropagation()">
+        <div class="modal-sheet-header">
+            <span class="modal-sheet-title">تحديد التاريخ أو الفترة</span>
+            <button class="icon-action-svg-btn" onclick="closeGlassModal('homeDatePickerModal')">✕</button>
+        </div>
+        <div class="date-picker-section-box">
+            <span class="date-picker-section-title">اختيار يوم محدد</span>
+            <div style="display:flex; gap:8px; align-items:center;">
+                <input type="date" id="homeSingleDateInput" class="form-input-control" dir="ltr" style="flex:1; text-align:center;">
+                <button type="button" class="commit-glass-btn" style="width:auto; padding:0 16px; height:46px; margin:0; background:linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);" onclick="applyHomeSingleDate()">تطبيق</button>
+            </div>
+        </div>
+        <div class="date-picker-section-box" style="margin-bottom:0;">
+            <span class="date-picker-section-title">اختيار فترة مخصصة (من - إلى)</span>
+            <div class="dual-split-row">
+                <div class="form-row-group" style="margin-bottom:0;">
+                    <span class="form-label-txt">من تاريخ</span>
+                    <input type="date" id="homeRangeStartInput" class="form-input-control" dir="ltr" style="text-align:center;">
+                </div>
+                <div class="form-row-group" style="margin-bottom:0;">
+                    <span class="form-label-txt">إلى تاريخ</span>
+                    <input type="date" id="homeRangeEndInput" class="form-input-control" dir="ltr" style="text-align:center;">
+                </div>
+            </div>
+            <button type="button" class="commit-glass-btn" style="margin-top:6px; background:linear-gradient(135deg, #F59E0B 0%, #D97706 100%);" onclick="applyHomeCustomRange()">عرض الفترة المختارة</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: تلميح تثبيت التطبيق على أجهزة iOS -->
+<div class="glass-modal-backdrop" id="iosInstallHintModal" onclick="closeGlassModal('iosInstallHintModal')">
+    <div class="confirm-dialog-wrapper" onclick="event.stopPropagation()" style="max-width: 370px;">
+        <div style="width: 48px; height: 48px; border-radius: 14px; background: #FFFBEB; border: 1px solid #FDE68A; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px auto; color: #D97706;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+        </div>
+        <div class="confirm-dialog-title">تثبيت التطبيق على الآيفون والآيباد</div>
+        <div class="confirm-dialog-msg" style="margin-bottom: 16px;">
+            اضغط على زر <strong>المشاركة (Share)</strong> في شريط المتصفح، ثم اختر<br>
+            <strong>«إضافة إلى الشاشة الرئيسية» (Add to Home Screen)</strong><br>
+            ليعمل البرنامج كتطبيق مستقل بملء الشاشة.
+        </div>
+        <button type="button" class="commit-glass-btn" style="margin-top:0; background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);" onclick="closeGlassModal('iosInstallHintModal')">حسناً، فهمت</button>
+    </div>
+</div>
+
+<!-- Modal: التحقق من كلمة المرور الحالية عند التغيير أو الإلغاء -->
+<div class="glass-modal-backdrop" id="securityVerifyModal" style="z-index: 320;" onclick="closeGlassModal('securityVerifyModal')">
+    <div class="glass-modal-sheet" onclick="event.stopPropagation()" style="max-width: 390px;">
+        <div class="modal-sheet-header">
+            <span class="modal-sheet-title" id="secVerifyModalTitle">التحقق من كلمة المرور</span>
+            <button class="icon-action-svg-btn" onclick="closeGlassModal('securityVerifyModal')">✕</button>
+        </div>
+        <div class="modal-sheet-scroll-body">
+            <div class="form-row-group">
+                <span class="form-label-txt">كلمة المرور الحالية</span>
+                <input type="password" id="secVerifyCurrentInput" class="form-input-control" placeholder="أدخل كلمة المرور الحالية..." autocomplete="off" style="text-align:center;" onkeydown="if(event.key==='Enter') submitSecurityVerifyAction()">
+            </div>
+            <div class="form-row-group" id="secVerifyNewGroup" style="display:none;">
+                <span class="form-label-txt">كلمة المرور الجديدة</span>
+                <input type="password" id="secVerifyNewInput" class="form-input-control" placeholder="أدخل كلمة المرور الجديدة..." autocomplete="new-password" style="text-align:center;" onkeydown="if(event.key==='Enter') submitSecurityVerifyAction()">
+            </div>
+            <div id="secVerifyErrorMsg" style="display:none; color:var(--neon-red); font-size:0.84rem; text-align:center; margin-top:4px;">كلمة المرور الحالية غير صحيحة!</div>
+        </div>
+        <div class="modal-sheet-footer">
+            <div class="modal-footer-actions-grid">
+                <button type="button" class="commit-glass-btn" id="secVerifyConfirmBtn" onclick="submitSecurityVerifyAction()">تأكيد</button>
+                <button type="button" class="modal-cancel-btn" onclick="closeGlassModal('securityVerifyModal')">إلغاء الأمر</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: تذكير تجديد الاشتراك (غير مانع للعمل) -->
+<div class="glass-modal-backdrop" id="licenseRequiredModal" style="z-index: 400;" onclick="attemptCloseLicenseReminderModal()">
+    <div class="confirm-dialog-wrapper license-modal-card" onclick="event.stopPropagation()" style="max-width: 400px;">
+        <div class="license-modal-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+        </div>
+        <div class="confirm-dialog-msg" id="licenseRequiredMessage" style="margin-bottom: 14px;">
+            انتهت الفترة التجريبية أو الاشتراك. يرجى التواصل مع الإدارة لتجديد الاشتراك وتفعيل النسخة.
+        </div>
+        <div class="license-device-box" id="licenseAdminPhoneRow" style="display:none; cursor:pointer;" onclick="copyLicenseAdminPhone()" title="اضغط لنسخ رقم الهاتف">
+            <span class="license-device-lbl">رقم هاتف الإدارة (اضغط للنسخ)</span>
+            <div class="license-device-row">
+                <span class="device-id-code-txt" id="licenseAdminPhoneDisplay" dir="ltr"></span>
+                <button type="button" class="device-copy-btn">نسخ الرقم</button>
+            </div>
+        </div>
+        <div class="license-device-box">
+            <span class="license-device-lbl">كود جهازك (Device Code)</span>
+            <div class="license-device-row">
+                <span class="device-id-code-txt" id="licenseDeviceCodeDisplay">DEV-000000</span>
+                <button type="button" class="device-copy-btn" onclick="copyLicenseDeviceCode()">نسخ الكود</button>
+            </div>
+        </div>
+        <div class="activation-actions-grid" style="margin-bottom: 10px;">
+            <button type="button" class="activation-action-btn is-whatsapp" onclick="sendActivationViaWhatsapp()">إرسال عبر واتساب</button>
+            <button type="button" class="activation-action-btn is-share" onclick="copyActivationMessage()">نسخ الرسالة</button>
+        </div>
+        <button type="button" class="commit-glass-btn" id="licenseRequiredCloseBtn" style="margin-top:4px;" onclick="attemptCloseLicenseReminderModal()">إغلاق</button>
+    </div>
+</div>
+
+<!-- Modal: التحقق من كلمة مرور المشرف العام -->
+<div class="glass-modal-backdrop" id="supervisorAuthModal" style="z-index: 450;" onclick="closeGlassModal('supervisorAuthModal')">
+    <div class="glass-modal-sheet" onclick="event.stopPropagation()" style="max-width: 380px;">
+        <div class="modal-sheet-header">
+            <span class="modal-sheet-title">دخول المشرف العام</span>
+            <button class="icon-action-svg-btn" onclick="closeGlassModal('supervisorAuthModal')">✕</button>
+        </div>
+        <div class="modal-sheet-scroll-body">
+            <div class="form-row-group">
+                <span class="form-label-txt">كلمة مرور المشرف الرئيسي</span>
+                <input type="password" id="supervisorMasterPwdInput" class="form-input-control" placeholder="أدخل كلمة مرور المشرف..." autocomplete="off" style="text-align:center;" onkeydown="if(event.key==='Enter') submitSupervisorAuth()">
+            </div>
+            <div id="supervisorAuthErrorMsg" style="display:none; color:var(--neon-red); font-size:0.84rem; text-align:center; margin-top:4px;">كلمة مرور المشرف غير صحيحة!</div>
+        </div>
+        <div class="modal-sheet-footer">
+            <div class="modal-footer-actions-grid">
+                <button type="button" class="commit-glass-btn" onclick="submitSupervisorAuth()">دخول</button>
+                <button type="button" class="modal-cancel-btn" onclick="closeGlassModal('supervisorAuthModal')">إلغاء</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: لوحة المشرف العام لإدارة التراخيص (شاشة كاملة) -->
+<div class="glass-modal-backdrop supervisor-fullscreen-backdrop" id="supervisorPanelModal" style="z-index: 460;">
+    <div class="glass-modal-sheet supervisor-panel-sheet" onclick="event.stopPropagation()">
+        <div class="modal-sheet-header supervisor-panel-header">
+            <div class="supervisor-header-title-group">
+                <span class="modal-sheet-title">لوحة تحكم المشرف العام</span>
+                <span class="supervisor-header-count-pill" id="supervisorHeaderCountPill">0 جهاز</span>
+            </div>
+            <div class="supervisor-header-actions">
+                <button type="button" class="supervisor-pwd-toggle-btn" id="supervisorPwdToggleBtn" onclick="toggleSupervisorChangePasswordBar()">تغيير كلمة المرور</button>
+                <button type="button" class="supervisor-refresh-btn" onclick="loadSupervisorDevices()">تحديث</button>
+                <button type="button" class="supervisor-close-back-btn" onclick="closeGlassModal('supervisorPanelModal')">غلاق ✕</button>
+            </div>
+        </div>
+
+        <div class="supervisor-change-pwd-bar" id="supervisorChangePwdBar" style="display:none;">
+            <div class="supervisor-panel-inner supervisor-pwd-inner">
+                <input type="password" id="supCurPwdInput" class="form-input-control supervisor-pwd-field" placeholder="كلمة المرور الحالية" autocomplete="off">
+                <input type="password" id="supNewPwdInput" class="form-input-control supervisor-pwd-field" placeholder="كلمة المرور الجديدة (6+ أحرف)" autocomplete="new-password" onkeydown="if(event.key==='Enter') submitSupervisorPasswordChange()">
+                <button type="button" class="supervisor-save-btn" onclick="submitSupervisorPasswordChange()">حفظ</button>
+            </div>
+        </div>
+
+        <div class="modal-sheet-scroll-body supervisor-panel-body">
+            <div class="supervisor-panel-inner">
+                <div class="supervisor-reminder-card">
+                    <div class="supervisor-config-grid">
+                        <div class="supervisor-config-field">
+                            <label class="supervisor-reminder-label" for="supervisorReminderMsgInput">نص التذكير</label>
+                            <div class="supervisor-reminder-row">
+                                <input type="text" id="supervisorReminderMsgInput" class="form-input-control supervisor-reminder-input" placeholder="اكتب نص التذكير...">
+                                <button type="button" class="supervisor-save-btn" onclick="submitSupervisorReminderMessage()">حفظ</button>
+                            </div>
+                        </div>
+                        <div class="supervisor-config-field">
+                            <label class="supervisor-reminder-label" for="supervisorAdminWhatsappInput">رقم الهاتف</label>
+                            <div class="supervisor-reminder-row">
+                                <input type="tel" id="supervisorAdminWhatsappInput" class="form-input-control supervisor-reminder-input" dir="ltr" style="text-align:center;" placeholder="9665XXXXXXXX">
+                                <button type="button" class="supervisor-save-btn" onclick="submitSupervisorAdminWhatsapp()">حفظ</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="supervisor-toolbar">
+                    <div class="supervisor-stats-row" id="supervisorStatsSummary">
+                        <span class="supervisor-stat-chip">إجمالي الأجهزة: 0</span>
+                        <span class="supervisor-stat-chip is-active">المفعّلة: 0</span>
+                        <span class="supervisor-stat-chip is-trial">التجريبية/المنتهية: 0</span>
+                    </div>
+                    <input type="text" id="supervisorSearchInput" class="form-input-control supervisor-search-input" placeholder="بحث بالكود أو اسم المحل..." oninput="filterSupervisorDevices()">
+                </div>
+                <div class="supervisor-filter-pills" id="supervisorFilterPills">
+                    <button type="button" class="supervisor-filter-pill is-active" onclick="setSupervisorStatusFilter('all', this)">الكل</button>
+                    <button type="button" class="supervisor-filter-pill" onclick="setSupervisorStatusFilter('most_active', this)">الأكثر قيوداً</button>
+                    <button type="button" class="supervisor-filter-pill" onclick="setSupervisorStatusFilter('licensed', this)">مفعّلة</button>
+                    <button type="button" class="supervisor-filter-pill" onclick="setSupervisorStatusFilter('trial', this)">تجريبية</button>
+                    <button type="button" class="supervisor-filter-pill" onclick="setSupervisorStatusFilter('expired', this)">منتهية</button>
+                </div>
+                <div id="supervisorDevicesList" class="supervisor-devices-list">
+                    <div class="supervisor-empty-state">جاري تحميل الأجهزة...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="glass-modal-backdrop" id="supervisorDeviceEditModal">
+    <form class="confirm-dialog-wrapper" role="dialog" aria-modal="true" aria-labelledby="supervisorDeviceEditTitle" novalidate onclick="event.stopPropagation()" onkeydown="handleDialogKeydown(event, 'supervisorDeviceEditModal')" onsubmit="event.preventDefault(); saveSupervisorDeviceEdit(this)">
+        <h2 class="confirm-dialog-title" id="supervisorDeviceEditTitle" dir="auto" style="margin:0 0 4px; overflow-wrap:anywhere;"></h2>
+        <div class="confirm-dialog-msg" style="margin:0; overflow-wrap:anywhere;"><bdi id="supervisorDeviceEditCode" dir="ltr"></bdi></div>
+        <dl class="supervisor-device-edit-meta">
+            <div><dt>عدد القيود</dt><dd id="supervisorDeviceEditEntries"></dd></div>
+            <div><dt>تاريخ الانتهاء</dt><dd><bdi id="supervisorDeviceEditExpiry"></bdi></dd></div>
+            <div><dt>آخر مزامنة</dt><dd><bdi id="supervisorDeviceEditLastSync"></bdi></dd></div>
+        </dl>
+        <div class="confirm-dialog-msg" style="display:grid; gap:6px; text-align:start; margin:12px 0;">
+            <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px;">
+                <label style="display:grid; gap:4px;">
+                    حالة الاشتراك
+                    <select class="form-input-control" id="supervisorEditSubscriptionStatus" onchange="updateSupervisorSubscriptionInputs()">
+                        <option value="trial">تجريبي</option>
+                        <option value="licensed">نشط / مدفوع</option>
+                        <option value="expired">منتهي / موقوف</option>
+                    </select>
+                </label>
+                <label style="display:grid; gap:4px;">
+                    أيام الاشتراك من اليوم
+                    <input type="number" class="form-input-control" id="supervisorEditSubscriptionDays" min="1" step="1" inputmode="numeric">
+                </label>
+            </div>
+            <label><input type="checkbox" id="supervisorEditSubscriptionLifetime" onchange="updateSupervisorSubscriptionInputs()"> مدى الحياة / غير محدود</label>
+            <label for="supervisorEditNotes">ملاحظات المشرف</label>
+            <textarea class="form-input-control" id="supervisorEditNotes" rows="2" dir="auto" style="height:auto; resize:vertical;"></textarea>
+            <div id="supervisorDeviceEditError" role="alert" style="color:var(--neon-red);" hidden></div>
+        </div>
+        <div class="confirm-dialog-buttons">
+            <button type="submit" class="commit-glass-btn" id="supervisorDeviceEditSaveBtn" style="flex:1; width:auto; margin:0;">حفظ</button>
+            <button type="button" class="confirm-button-unit danger" id="supervisorDeleteDeviceBtn" onclick="supervisorDeleteDevice()">حذف</button>
+            <button type="button" class="confirm-button-unit" onclick="closeGlassModal('supervisorDeviceEditModal')">إغلاق</button>
+        </div>
+    </form>
+</div>
+
+<!-- شاشة قفل الدخول للبرنامج بأسلوب Apple -->
+<div class="app-lock-overlay" id="appLockScreenOverlay">
+    <div class="app-lock-card">
+        <div class="app-lock-icon-box">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <h2>البرنامج مقفل</h2>
+        <div style="font-size:0.88rem; color:var(--text-secondary);">أدخل كلمة مرور الدخول للوصول إلى حساباتك</div>
+        <input type="password" id="appLockUnlockInput" class="form-input-control" placeholder="كلمة المرور..." style="text-align:center;" autocomplete="off" onkeydown="if(event.key==='Enter') attemptUnlockApp()">
+        <div id="appLockErrorMsg" style="display:none; color:var(--neon-red); font-size:0.84rem;">كلمة المرور غير صحيحة!</div>
+        <button type="button" class="commit-glass-btn" style="background:linear-gradient(135deg, #3B82F6 0%, #2563EB 100%); margin-top:2px;" onclick="attemptUnlockApp()">فتح البرنامج</button>
+        <button type="button" class="device-return-orig-btn" id="lockScreenReturnOriginalBtn" style="display:none; width:100%; height:44px; border-radius:14px;" onclick="returnToOriginalFromLockScreen()">العودة لجهازي الأصلي</button>
+    </div>
+</div>
+
+<div class="toast-neon-box" id="neonToastPopup">
+    <span id="toastIconSlot">✓</span>
+    <span id="toastTextSlot">تم الإجراء بنجاح</span>
+</div>
+
+<script src="firebase-sync.js"></script>
+<script src="app.js"></script>
+<div id="actionMenuBackdrop" class="action-menu-backdrop" onclick="closeAllActionMenus()"></div>
+</body>
+</html>
