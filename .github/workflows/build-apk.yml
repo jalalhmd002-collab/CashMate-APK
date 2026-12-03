@@ -32,10 +32,10 @@ jobs:
         run: |
           npm install
           npx cap add android
-          for dir in android/app/src/main/res/mipmap-*; do
-            cp icon-512.png "$dir/ic_launcher.png"
-            cp icon-512.png "$dir/ic_launcher_round.png"
-            cp icon-512.png "$dir/ic_launcher_foreground.png"
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+          for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            cp icon-512.png "android/app/src/main/res/mipmap-$density/ic_launcher.png"
+            cp icon-512.png "android/app/src/main/res/mipmap-$density/ic_launcher_round.png"
           done
           npx cap sync android
           cd android && chmod +x gradlew && ./gradlew assembleDebug
