@@ -30,8 +30,14 @@ jobs:
 
       - name: Install Capacitor & Build Android
         run: |
+          npm install @capacitor/assets
           npm install
+          mkdir -p assets
+          cp app-icon.png assets/icon-only.png
+          cp app-icon.png assets/icon-foreground.png
+          cp app-icon.png assets/splash.png
           npx cap add android
+          npx capacitor-assets generate --android
           npx cap sync android
           cd android && chmod +x gradlew && ./gradlew assembleDebug
 
